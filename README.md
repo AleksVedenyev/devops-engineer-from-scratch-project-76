@@ -7,32 +7,97 @@
 Учебный проект Хекслета: https://ru.hexlet.io/programs/devops-engineer-from-scratch
 Как это должно работать: https://asciinema.org/a/v4evn7XjCdou7Yh71IG0ljb0W
 
-## Стек
+# Подготовка серверов к деплою (Ansible)
 
-- Инструменты
+Проект подготавливает два сервера в Yandex Cloud для запуска приложения в Docker: устанавливает `pip`, Python-модуль `docker` и (при необходимости) Docker Engine.
 
-## Установка
+## Что делает плейбук
 
-<!-- Опишите установку: клонирование, зависимости, переменные окружения -->
+`playbook.yml` применяется ко всем хостам из инвентаря (`hosts: all`) и запускает роли из Ansible Galaxy:
+
+- `geerlingguy.pip` — устанавливает `pip` и пакеты из переменной `pip_packages` (модуль `docker`);
+- `geerlingguy.docker` — проверяет наличие Docker Engine и устанавливает его, если его нет.
+
+Модуль `docker` для Python нужен, чтобы Ansible мог управлять контейнерами на серверах через коллекцию `community.docker`.
+
+## Требования
+
+На локальной машине:
+
+- Python 3 и Ansible (`ansible-core` 2.15 или новее);
+- `make`;
+- SSH-ключ для доступа к серверам.
+
+На серверах:
+
+- Ubuntu;
+- пользователь `deploy` с правами `sudo`;
+- открытый SSH-доступ (порт 22) с вашей машины.
+
+## Подготовка
+
+### 1. Установите Ansible
 
 ```bash
-git clone https://github.com/AleksVedenyev/devops-engineer-from-scratch-project-76.git
-cd devops-engineer-from-scratch-project-76
+python3 -m pip install --user ansible
+ansible --version
 ```
 
-## Использование
+### 2. Настройте SSH-доступ
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+Публичный ключ должен быть добавлен на оба сервера (например, при создании ВМ в Yandex Cloud). Убедитесь, что приватный ключ доступен SSH-агенту:
 
----
+```bash
+ssh-add ~/.ssh/<имя_вашего_ключа>
+```
 
-<details>
-<summary>Автоматические тесты Хекслета</summary>
+Проверьте подключение к каждому серверу:
 
-Тесты запускаются на каждый коммит. За запуск отвечает файл `.github/workflows/hexlet-check.yml` — не удаляйте и не переименовывайте ни его, ни репозиторий.
+```bash
+ssh deploy@<IP_сервера>
+```
 
-</details>
+### 3. Заполните инвентарь
 
-## О Хекслете
+Файл `inventory/inventory.yml` описывает группу `webservers` и два сервера:
 
-[Хекслет](https://ru.hexlet.io/) — школа программирования: авторские программы обучения с практикой, поддержкой наставников и реальными проектами, которые остаются в резюме. Этот репозиторий — один из таких проектов.
+```yaml
+webservers:
+  hosts:
+    app_server1:
+      ansible_host: <IP первого сервера>
+      ansible_user: deploy
+    app_server2:
+      ansible_host: <IP второго сервера>
+      ansible_user: deploy
+```
+
+Укажите актуальные внешние IP-адреса ваших ВМ из консоли Yandex Cloud.
+
+## Запуск
+
+### Установка ролей и коллекций
+
+```bash
+make requirements
+```
+
+Команда выполняет `ansible-galaxy install -r requirements.yml` и устанавливает роли `geerlingguy.pip`, `geerlingguy.docker` и коллекции `community.docker`, `community.general`.
+
+### Проверка доступности серверов
+
+```bash
+ansible all -m ping
+```
+
+В ответ каждый сервер должен вернуть `pong`.
+
+### Подготовка серверов
+
+```bash
+make setup
+```
+
+Команда выполняет `ansible-playbook playbook.yml`. При первом запуске задачи будут со статусом `changed`, при повторном — `ok` (плейбук идемпотентен).
+
+```
