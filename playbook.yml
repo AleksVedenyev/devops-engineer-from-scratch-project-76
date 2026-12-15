@@ -1,0 +1,7 @@
+- name: Настройка веб-серверов и деплой приложения
+  hosts: all
+  become: true
+
+  roles:
+    - geerlingguy.pip
+    - geerlingguy.docker

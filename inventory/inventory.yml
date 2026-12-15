@@ -1,0 +1,8 @@
+webservers:
+  hosts:
+    app_server1:
+      ansible_host: 89.169.145.249
+      ansible_user: deploy
+    app_server2:
+      ansible_host: 84.201.132.251
+      ansible_user: deploy
