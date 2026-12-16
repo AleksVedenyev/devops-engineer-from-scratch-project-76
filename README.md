@@ -7,18 +7,18 @@
 Учебный проект Хекслета: https://ru.hexlet.io/programs/devops-engineer-from-scratch
 Как это должно работать: https://asciinema.org/a/v4evn7XjCdou7Yh71IG0ljb0W
 
-# Подготовка серверов к деплою (Ansible)
+## Задеплоенное приложение
 
-Проект подготавливает два сервера в Yandex Cloud для запуска приложения в Docker: устанавливает `pip`, Python-модуль `docker` и (при необходимости) Docker Engine.
+Redmine: https://aleks-devops.ru
 
-## Что делает плейбук
+## Что делает проект
 
-`playbook.yml` применяется ко всем хостам из инвентаря (`hosts: all`) и запускает роли из Ansible Galaxy:
+Два сервера в Yandex Cloud за балансировщиком. `playbook.yml` применяется ко всем хостам (`hosts: all`), задачи разделены тегами:
 
-- `geerlingguy.pip` — устанавливает `pip` и пакеты из переменной `pip_packages` (модуль `docker`);
-- `geerlingguy.docker` — проверяет наличие Docker Engine и устанавливает его, если его нет.
-
-Модуль `docker` для Python нужен, чтобы Ansible мог управлять контейнерами на серверах через коллекцию `community.docker`.
+- `setup` — подготовка серверов:
+  - `geerlingguy.pip` — устанавливает `pip` и Python-модуль `docker`;
+  - `geerlingguy.docker` — проверяет Docker Engine и устанавливает его, если нужно.
+- `deploy` — роль `deploy`: создаёт `.env` из шаблона, скачивает образ Redmine, запускает контейнер и проверяет, что приложение отвечает.
 
 ## Требования
 
@@ -82,12 +82,10 @@ webservers:
 make requirements
 ```
 
-Команда выполняет `ansible-galaxy install -r requirements.yml` и устанавливает роли `geerlingguy.pip`, `geerlingguy.docker` и коллекции `community.docker`, `community.general`.
-
 ### Проверка доступности серверов
 
 ```bash
-ansible all -m ping
+make test
 ```
 
 В ответ каждый сервер должен вернуть `pong`.
@@ -98,6 +96,27 @@ ansible all -m ping
 make setup
 ```
 
-Команда выполняет `ansible-playbook playbook.yml`. При первом запуске задачи будут со статусом `changed`, при повторном — `ok` (плейбук идемпотентен).
+### Деплой приложения (только задачи с тегом `deploy`):
 
+```bash
+make deploy
 ```
+Повторный запуск идемпотентен: если ничего не изменилось, задачи завершаются со статусом `ok`.
+
+## Балансировщик
+
+Настраивается в консоли Yandex Cloud:
+
+- целевая группа: оба сервера, порт `80`;
+- обработчик HTTPS: порт `443`, сертификат для домена, бэкенд — целевая группа;
+- DNS-запись домена указывает на IP балансировщика.
+
+## Проверка
+
+Приложение на каждом сервере:
+
+```bash
+curl -I http://89.169.156.107
+```
+
+Через балансировщик: https://aleks-devops.ru
