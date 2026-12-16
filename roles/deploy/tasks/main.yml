@@ -1,0 +1,39 @@
+---
+- name: Create directory for .env
+  ansible.builtin.file:
+    path: "{{ deploy_dest_env_file | dirname }}"
+    state: directory
+    owner: "{{ deploy_env_file_owner }}"
+    group: "{{ deploy_env_file_group }}"
+    mode: "0700"
+
+- name: Copy .env
+  ansible.builtin.template:
+    src: "{{ deploy_src_env_file }}"
+    dest: "{{ deploy_dest_env_file }}"
+    owner: "{{ deploy_env_file_owner }}"
+    group: "{{ deploy_env_file_group }}"
+    mode: "{{ deploy_env_file_mode }}"
+  no_log: true
+
+- name: Pull an image
+  community.docker.docker_image_pull:
+    name: "{{ deploy_image_name }}"
+
+- name: Start a container
+  community.docker.docker_container:
+    name: "{{ deploy_container_name }}"
+    image: "{{ deploy_image_name }}"
+    state: started
+    restart_policy: always
+    ports:
+      - "{{ deploy_redmine_port }}:{{ deploy_redmine_container_port }}"
+    env_file: "{{ deploy_dest_env_file }}"
+
+- name: Application is running
+  ansible.builtin.uri:
+    url: "http://{{ deploy_redmine_loopback_host }}:{{ deploy_redmine_port }}"
+  register: deploy_result
+  until: deploy_result.status == 200
+  retries: 6
+  delay: 10

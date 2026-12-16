@@ -1,0 +1,13 @@
+---
+deploy_redmine_version: 7.0.4
+deploy_image_name: "redmine:{{ deploy_redmine_version }}"
+deploy_container_name: "redmine"
+deploy_redmine_port: 80
+deploy_redmine_container_port: 3000
+deploy_redmine_loopback_host: 127.0.0.1
+
+deploy_src_env_file: ".env.j2"
+deploy_dest_env_file: "/etc/redmine/.env"
+deploy_env_file_owner: "root"
+deploy_env_file_group: "root"
+deploy_env_file_mode: "0600"

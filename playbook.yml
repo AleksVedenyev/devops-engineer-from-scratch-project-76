@@ -3,5 +3,6 @@
   become: true
 
   roles:
-    - geerlingguy.pip
-    - geerlingguy.docker
+    - { role: geerlingguy.pip, tags: [setup] }
+    - { role: geerlingguy.docker, tags: [setup] }
+    - { role: deploy, tags: [deploy] }
