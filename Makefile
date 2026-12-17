@@ -9,3 +9,6 @@ deploy:
 
 test:
 	ansible all -m ping
+
+vault-edit:
+	ansible-vault edit inventory/group_vars/webservers/vault.yml
