@@ -74,6 +74,34 @@ webservers:
 
 Укажите актуальные внешние IP-адреса ваших ВМ из консоли Yandex Cloud.
 
+### 4. Настройте Ansible Vault
+
+Все секреты хранятся в зашифрованном файле `inventory/group_vars/webservers/vault.yml`.
+
+1. Создайте файл с паролем от Vault из примера и впишите в него пароль от БД:
+
+   ```bash
+   cp vault-password-file.example vault-password-file
+   ```
+
+   Файл `vault-password-file` не коммитится в git, путь к нему указан в `ansible.cfg` (`vault_password_file`).
+
+   Содержимое файла:
+
+   ```yaml
+   vault_db_password: <пароль пользователя БД>
+   vault_secret_key_base: <случайная строка, например из `openssl rand -hex 64`>
+   ```
+
+   `vault_secret_key_base` должен быть одинаковым на всех серверах, иначе сессии пользователей будут слетать при переключении балансировщика между серверами.
+
+Работа с секретами:
+
+```bash
+make vault-view     # просмотр
+make vault-edit     # редактирование
+```
+
 ## Запуск
 
 ### Установка ролей и коллекций
