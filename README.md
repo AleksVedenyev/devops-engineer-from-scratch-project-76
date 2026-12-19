@@ -91,6 +91,7 @@ webservers:
    ```yaml
    vault_db_password: <пароль пользователя БД>
    vault_secret_key_base: <случайная строка, например из `openssl rand -hex 64`>
+   vault_datadog_api_key: <API-ключ Datadog>
    ```
 
    `vault_secret_key_base` должен быть одинаковым на всех серверах, иначе сессии пользователей будут слетать при переключении балансировщика между серверами.
