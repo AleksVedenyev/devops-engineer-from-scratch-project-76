@@ -5,4 +5,5 @@
   roles:
     - { role: geerlingguy.pip, tags: [setup] }
     - { role: geerlingguy.docker, tags: [setup] }
+    - { role: monitoring, tags: [setup] }
     - { role: deploy, tags: [deploy] }

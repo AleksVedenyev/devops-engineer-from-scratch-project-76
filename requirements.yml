@@ -3,6 +3,8 @@ collections:
     version: ">=8.0.0"
   - name: community.docker
     version: ">=3.6.0"
+  - name: datadog.dd
+    version: ">=6.5.0"
 
 roles:
   - name: geerlingguy.docker

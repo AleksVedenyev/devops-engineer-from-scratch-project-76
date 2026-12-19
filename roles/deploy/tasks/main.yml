@@ -29,7 +29,7 @@
     state: started
     restart_policy: always
     ports:
-      - "{{ deploy_redmine_port }}:{{ deploy_redmine_container_port }}"
+      - "{{ redmine_host_port }}:{{ deploy_redmine_container_port }}"
     env_file: "{{ deploy_dest_env_file }}"
 
 - name: Get infos on container

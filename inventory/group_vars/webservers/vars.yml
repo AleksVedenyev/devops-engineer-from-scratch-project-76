@@ -1,6 +1,29 @@
+app_domain: aleks-devops.ru
+
+redmine_host_port: 80
+
 redmine_db_postgres: "rc1a-hc3qb9phi9779l46.mdb.yandexcloud.net"
 redmine_db_port: 6432
 redmine_db_username: "app-user"
 redmine_db_database: "app-db"
 redmine_version: 7.0.4
+
 app_release: "release-2"
+
+# Переменные для агента Datadog
+datadog_api_key: "{{ vault_datadog_api_key }}"
+datadog_site: "datadoghq.eu"
+datadog_checks:
+  http_check:
+    init_config:
+    instances:
+        # Проверка доступности сервиса на хостах
+      - name: "Redmine on {{ inventory_hostname }}"
+        url: "http://localhost:{{ redmine_host_port }}/login"
+        tags:
+          - "app:redmine"
+        # Проверка доступности сервиса через балансировщик извне
+      - name: "Redmine via loadbalancer on {{ inventory_hostname }}"
+        url: "https://{{ app_domain }}/login"
+        tags:
+          - "app:redmine"

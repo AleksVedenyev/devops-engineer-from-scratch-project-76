@@ -1,0 +1,5 @@
+---
+- name: Include the Datadog Agent role from the Datadog collection
+  ansible.builtin.include_role:
+        name: datadog.dd.agent
+  when: "'webservers' in group_names"

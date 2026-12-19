@@ -2,7 +2,6 @@
 deploy_redmine_version: "{{ redmine_version }}"
 deploy_image_name: "redmine:{{ deploy_redmine_version }}"
 deploy_container_name: "redmine"
-deploy_redmine_port: 80
 deploy_redmine_container_port: 3000
 deploy_redmine_loopback_host: 127.0.0.1
 
