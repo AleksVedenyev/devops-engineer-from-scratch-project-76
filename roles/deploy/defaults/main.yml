@@ -1,5 +1,5 @@
 ---
-deploy_redmine_version: 7.0.4
+deploy_redmine_version: "{{ redmine_version }}"
 deploy_image_name: "redmine:{{ deploy_redmine_version }}"
 deploy_container_name: "redmine"
 deploy_redmine_port: 80

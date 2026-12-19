@@ -24,13 +24,35 @@
   community.docker.docker_container:
     name: "{{ deploy_container_name }}"
     image: "{{ deploy_image_name }}"
+    labels:
+      app_release: "{{ app_release }}"
     state: started
     restart_policy: always
     ports:
       - "{{ deploy_redmine_port }}:{{ deploy_redmine_container_port }}"
     env_file: "{{ deploy_dest_env_file }}"
 
-- name: Application is running
+- name: Get infos on container
+  community.docker.docker_container_info:
+    name: "{{ deploy_container_name }}"
+  register: result
+
+- name: Show image name
+  ansible.builtin.debug:
+    msg: "The Image name is {{ result.container.Config.Image if result.container.Config.Image else 'not defined' }}"
+
+- name: Show release version
+  ansible.builtin.debug:
+    msg: "The release is {{ result.container.Config.Labels.app_release if result.container.Config.Labels.app_release else 'not defined' }}"
+
+- name: Check release parameters
+  ansible.builtin.assert:
+    that:
+      - result.container.Config.Image == deploy_image_name
+      - result.container.Config.Labels.app_release == app_release
+    fail_msg: "Имя образа, либо версия app_release не совпадает с переданным"
+
+- name: Application is running on localhost
   ansible.builtin.uri:
     url: "http://{{ deploy_redmine_loopback_host }}:{{ deploy_redmine_port }}"
   register: deploy_result
