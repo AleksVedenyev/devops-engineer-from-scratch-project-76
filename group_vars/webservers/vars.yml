@@ -1,5 +1,5 @@
 # Переменные для подключения к базе данных
-redmine_db_password: "{{ vault_db_password }}"
+REDMINE_DB_PASSWORD: "{{ vault_db_password }}"
 redmine_secret_key_base: "{{ vault_secret_key_base }}"
 
 # Переменные для агента Datadog
