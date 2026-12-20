@@ -20,7 +20,10 @@
   ansible.builtin.assert:
     that:
       - redmine_port == redmine_balancer_port
-    fail_msg: "Порт цели балансировщика не совпадает с портом контейнера Redmine. Проверьте переменные redmine_port и redmine_balancer_port в inventory/group_vars/webservers/vars.yml"
+    fail_msg: >-
+      Порт цели балансировщика не совпадает с портом контейнера Redmine.
+      Проверьте переменные redmine_port и redmine_balancer_port
+      в group_vars/webservers/vars.yml
 
 - name: Pull an image
   community.docker.docker_image_pull:

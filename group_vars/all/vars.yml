@@ -1,2 +1,8 @@
 pip_install_packages:
   - docker
+
+# Переменные для подключения к базе данных
+redmine_db_postgres: "rc1a-hc3qb9phi9779l46.mdb.yandexcloud.net"
+redmine_db_port: 6432
+redmine_db_username: "app-user"
+redmine_db_database: "app-db"
