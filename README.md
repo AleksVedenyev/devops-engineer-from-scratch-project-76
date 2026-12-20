@@ -164,6 +164,24 @@ make deploy ANSIBLE_ARGS="-e app_release=release-3"
 
    Скрипт `scripts/check-release.sh` запрашивает `<APP_URL>/login` (до 12 попыток с паузой 5 секунд, таймаут запроса 5 секунд), проверяет сертификат и завершается с кодом 0 только при ответе HTTP 200. Без `APP_URL` команда завершается ошибкой.
 
+## Мониторинг
+
+Агент Datadog устанавливается ролью `monitoring` вместе с задачами `setup` (`make prepare`) и только на группу `webservers`. Настройки — в `inventory/group_vars/webservers/vars.yml`: `datadog_api_key` (берётся из `vault_datadog_api_key`), `datadog_site`, `datadog_checks`.
+
+`http_check` на каждом сервере проверяет:
+
+- `http://localhost:<redmine_port>/login` — приложение на самом сервере;
+- `https://<app_domain>/login` — доступность через балансировщик.
+
+## Порты и неудачный выпуск
+
+- `redmine_port` — внешний порт контейнера на сервере;
+- `redmine_balancer_port` — порт цели балансировщика.
+
+Значения должны совпадать. Перед запуском контейнера роль `deploy` это проверяет и при расхождении останавливает деплой. Восстановление после сбоя — `make deploy` без переопределения порта.
+
+Разбор учебного сбоя (`make deploy ANSIBLE_ARGS='-e redmine_port=3000'`): [operations/release-incident.md](operations/release-incident.md).
+
 ## Балансировщик
 
 Настраивается в консоли Yandex Cloud:
