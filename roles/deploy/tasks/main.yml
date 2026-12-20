@@ -68,3 +68,4 @@
   until: deploy_result.status == 200
   retries: 6
   delay: 10
+  when: "'webservers' in group_names"
