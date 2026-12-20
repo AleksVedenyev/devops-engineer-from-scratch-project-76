@@ -1,6 +1,21 @@
 pip_install_packages:
   - docker
 
+# Домен
+app_domain: aleks-devops.ru
+
+# Порт, на котором доступно приложение Redmine на хосте
+redmine_port: 80
+
+# Порт цели балансировщика (группы бекендов), на котором доступно приложение Redmine в контейнере
+redmine_balancer_port: 80
+
+# Версия образа Redmine, которая будет развернута в контейнере
+redmine_version: 7.0.4
+
+# Номер релиза приложения, который будет использоваться в качестве метки контейнера
+app_release: "release-2"
+
 # Переменные для подключения к базе данных
 redmine_db_postgres: "rc1a-hc3qb9phi9779l46.mdb.yandexcloud.net"
 redmine_db_port: 6432
