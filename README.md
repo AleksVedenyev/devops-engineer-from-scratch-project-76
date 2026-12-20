@@ -17,8 +17,8 @@ Redmine: https://aleks-devops.ru
 
 - `setup` — подготовка серверов:
   - `geerlingguy.pip` — устанавливает `pip` и Python-модуль `docker`;
-  - `geerlingguy.docker` — проверяет Docker Engine и устанавливает его, если нужно.
-- `deploy` — роль `deploy`: создаёт `.env` из шаблона, скачивает образ Redmine, запускает контейнер и проверяет, что приложение отвечает.
+  - `monitoring` — устанавливает агент Datadog на группу `webservers` и настраивает `http_check`.
+- `deploy` — роль `deploy`: создаёт `.env` из шаблона, проверяет, что `redmine_port` совпадает с `redmine_balancer_port`, скачивает образ Redmine, запускает контейнер и проверяет, что приложение отвечает.
 
 ## Требования
 
@@ -59,7 +59,7 @@ ssh deploy@<IP_сервера>
 
 ### 3. Заполните инвентарь
 
-Файл `inventory/inventory.yml` описывает группу `webservers` и два сервера:
+Файл `inventory.yml` описывает группу `webservers` и два сервера:
 
 ```yaml
 webservers:
