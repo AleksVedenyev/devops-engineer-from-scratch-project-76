@@ -76,7 +76,7 @@ webservers:
 
 ### 4. Настройте Ansible Vault
 
-Все секреты хранятся в зашифрованном файле `inventory/group_vars/webservers/vault.yml`.
+Все секреты хранятся в зашифрованном файле `group_vars/webservers/vault.yml`.
 
 1. Создайте файл с паролем от Vault из примера и впишите в него пароль от БД:
 
@@ -147,7 +147,7 @@ make deploy ANSIBLE_ARGS="-e app_release=release-3"
 
 Выпуск — это запуск той же команды деплоя с новыми значениями переменных. Образ Redmine при выпуске не меняется (при старте он может применить миграции БД, откат на старый образ к изменённой схеме небезопасен), меняется метка `app_release`.
 
-1. Измените `app_release` в `inventory/group_vars/webservers/vars.yml` (например, `release-1` → `release-2`) и закоммитьте изменение.
+1. Измените `app_release` в `group_vars/webservers/vars.yml` (например, `release-1` → `release-2`) и закоммитьте изменение.
 2. Выполните деплой:
 
    ```bash
@@ -166,7 +166,7 @@ make deploy ANSIBLE_ARGS="-e app_release=release-3"
 
 ## Мониторинг
 
-Агент Datadog устанавливается ролью `monitoring` вместе с задачами `setup` (`make prepare`) и только на группу `webservers`. Настройки — в `inventory/group_vars/webservers/vars.yml`: `datadog_api_key` (берётся из `vault_datadog_api_key`), `datadog_site`, `datadog_checks`.
+Агент Datadog устанавливается ролью `monitoring` вместе с задачами `setup` (`make prepare`) и только на группу `webservers`. Настройки — в `group_vars/webservers/vars.yml`: `datadog_api_key` (берётся из `vault_datadog_api_key`), `datadog_site`, `datadog_checks`.
 
 `http_check` на каждом сервере проверяет:
 
