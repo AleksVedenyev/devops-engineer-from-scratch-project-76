@@ -1,13 +1,22 @@
+# Домен
 app_domain: aleks-devops.ru
 
-redmine_host_port: 80
+# Порт, на котором доступно приложение Redmine на хосте
+redmine_port: 80
 
+# Порт цели балансировщика (группы бекендов), на котором доступно приложение Redmine в контейнере
+redmine_balancer_port: 80
+
+# Переменные для подключения к базе данных
 redmine_db_postgres: "rc1a-hc3qb9phi9779l46.mdb.yandexcloud.net"
 redmine_db_port: 6432
 redmine_db_username: "app-user"
 redmine_db_database: "app-db"
+
+# Версия образа Redmine, которая будет развернута в контейнере
 redmine_version: 7.0.4
 
+# Номер релиза приложения, который будет использоваться в качестве метки контейнера
 app_release: "release-2"
 
 # Переменные для агента Datadog
@@ -19,7 +28,7 @@ datadog_checks:
     instances:
         # Проверка доступности сервиса на хостах
       - name: "Redmine on {{ inventory_hostname }}"
-        url: "http://localhost:{{ redmine_host_port }}/login"
+        url: "http://localhost:{{ redmine_port }}/login"
         tags:
           - "app:redmine"
         # Проверка доступности сервиса через балансировщик извне

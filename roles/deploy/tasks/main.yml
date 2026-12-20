@@ -16,6 +16,12 @@
     mode: "{{ deploy_env_file_mode }}"
   no_log: true
 
+- name: Check redmine_port and redmine_balancer_port
+  ansible.builtin.assert:
+    that:
+      - redmine_port == redmine_balancer_port
+    fail_msg: "Порт цели балансировщика не совпадает с портом контейнера Redmine. Проверьте переменные redmine_port и redmine_balancer_port в inventory/group_vars/webservers/vars.yml"
+
 - name: Pull an image
   community.docker.docker_image_pull:
     name: "{{ deploy_image_name }}"
@@ -29,7 +35,7 @@
     state: started
     restart_policy: always
     ports:
-      - "{{ redmine_host_port }}:{{ deploy_redmine_container_port }}"
+      - "{{ redmine_port }}:{{ deploy_redmine_container_port }}"
     env_file: "{{ deploy_dest_env_file }}"
 
 - name: Get infos on container
@@ -54,7 +60,7 @@
 
 - name: Application is running on localhost
   ansible.builtin.uri:
-    url: "http://{{ deploy_redmine_loopback_host }}:{{ deploy_redmine_port }}"
+    url: "http://{{ deploy_redmine_loopback_host }}:{{ redmine_port }}/login"
   register: deploy_result
   until: deploy_result.status == 200
   retries: 6
