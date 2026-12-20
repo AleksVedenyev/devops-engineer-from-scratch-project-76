@@ -1,4 +1,8 @@
 ---
+- name: DEBUG variable names
+  ansible.builtin.debug:
+    msg: "{{ vars.keys() | select('match', '^(vault|redmine|datadog|app)_') | list }}"
+
 - name: Create directory for .env
   ansible.builtin.file:
     path: "{{ deploy_dest_env_file | dirname }}"
