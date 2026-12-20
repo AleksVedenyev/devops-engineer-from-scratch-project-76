@@ -15,10 +15,10 @@ test:
 	ansible all -m ping
 
 vault-view:
-	ansible-vault view inventory/group_vars/webservers/vault.yml
+	ansible-vault view group_vars/webservers/vault.yml
 
 vault-edit:
-	ansible-vault edit inventory/group_vars/webservers/vault.yml
+	ansible-vault edit group_vars/webservers/vault.yml
 
 check:
 	@cd scripts && ./check-release.sh "$(APP_URL)"
