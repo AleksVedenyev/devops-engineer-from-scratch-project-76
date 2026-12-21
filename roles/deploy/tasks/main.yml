@@ -1,71 +1,73 @@
----
-- name: Create directory for .env
-  ansible.builtin.file:
-    path: "{{ deploy_dest_env_file | dirname }}"
-    state: directory
-    owner: "{{ deploy_env_file_owner }}"
-    group: "{{ deploy_env_file_group }}"
-    mode: "0700"
+- name: Deploy Redmine application
+  block:
+    - name: Create directory for .env
+      ansible.builtin.file:
+        path: "{{ deploy_dest_env_file | dirname }}"
+        state: directory
+        owner: "{{ deploy_env_file_owner }}"
+        group: "{{ deploy_env_file_group }}"
+        mode: "0700"
 
-- name: Copy .env
-  ansible.builtin.template:
-    src: "{{ deploy_src_env_file }}"
-    dest: "{{ deploy_dest_env_file }}"
-    owner: "{{ deploy_env_file_owner }}"
-    group: "{{ deploy_env_file_group }}"
-    mode: "{{ deploy_env_file_mode }}"
- 
+    - name: Copy .env
+      ansible.builtin.template:
+        src: "{{ deploy_src_env_file }}"
+        dest: "{{ deploy_dest_env_file }}"
+        owner: "{{ deploy_env_file_owner }}"
+        group: "{{ deploy_env_file_group }}"
+        mode: "{{ deploy_env_file_mode }}"
 
-- name: Check redmine_port and redmine_balancer_port
-  ansible.builtin.assert:
-    that:
-      - redmine_port == redmine_balancer_port
-    fail_msg: >-
-      Порт цели балансировщика не совпадает с портом контейнера Redmine.
-      Проверьте переменные redmine_port и redmine_balancer_port
-      в group_vars/webservers/vars.yml
+    - name: Check redmine_port and redmine_balancer_port
+      ansible.builtin.assert:
+        that:
+          - redmine_port == redmine_balancer_port
+        fail_msg: >-
+          Порт цели балансировщика не совпадает с портом контейнера Redmine.
+          Проверьте переменные redmine_port и redmine_balancer_port
+          в group_vars/webservers/vars.yml
 
-- name: Pull an image
-  community.docker.docker_image_pull:
-    name: "{{ deploy_image_name }}"
+    - name: Pull an image
+      community.docker.docker_image_pull:
+        name: "{{ deploy_image_name }}"
 
-- name: Start a container
-  community.docker.docker_container:
-    name: "{{ deploy_container_name }}"
-    image: "{{ deploy_image_name }}"
-    labels:
-      app_release: "{{ app_release }}"
-    state: started
-    restart_policy: always
-    ports:
-      - "{{ redmine_port }}:{{ deploy_redmine_container_port }}"
-    env_file: "{{ deploy_dest_env_file }}"
+    - name: Start a container
+      community.docker.docker_container:
+        name: "{{ deploy_container_name }}"
+        image: "{{ deploy_image_name }}"
+        labels:
+          app_release: "{{ app_release }}"
+        state: started
+        restart_policy: always
+        ports:
+          - "{{ redmine_port }}:{{ deploy_redmine_container_port }}"
+        env_file: "{{ deploy_dest_env_file }}"
+      no_log: true
 
-- name: Get infos on container
-  community.docker.docker_container_info:
-    name: "{{ deploy_container_name }}"
-  register: result
+    - name: Get infos on container
+      community.docker.docker_container_info:
+        name: "{{ deploy_container_name }}"
+      register: result
 
-- name: Show image name
-  ansible.builtin.debug:
-    msg: "The Image name is {{ result.container.Config.Image if result.container.Config.Image else 'not defined' }}"
+    - name: Show image name
+      ansible.builtin.debug:
+        msg: "The Image name is {{ result.container.Config.Image if result.container.Config.Image else 'not defined' }}"
 
-- name: Show release version
-  ansible.builtin.debug:
-    msg: "The release is {{ result.container.Config.Labels.app_release if result.container.Config.Labels.app_release else 'not defined' }}"
+    - name: Show release version
+      ansible.builtin.debug:
+        msg: "The release is {{ result.container.Config.Labels.app_release if result.container.Config.Labels.app_release else 'not defined' }}"
 
-- name: Check release parameters
-  ansible.builtin.assert:
-    that:
-      - result.container.Config.Image == deploy_image_name
-      - result.container.Config.Labels.app_release == app_release
-    fail_msg: "Имя образа, либо версия app_release не совпадает с переданным"
+    - name: Check release parameters
+      ansible.builtin.assert:
+        that:
+          - result.container.Config.Image == deploy_image_name
+          - result.container.Config.Labels.app_release == app_release
+        fail_msg: "Имя образа, либо версия app_release не совпадает с переданным"
 
-- name: Application is running on localhost
-  ansible.builtin.uri:
-    url: "http://{{ deploy_redmine_loopback_host }}:{{ redmine_port }}/login"
-  register: deploy_result
-  until: deploy_result.status == 200
-  retries: 6
-  delay: 10
+    - name: Application is running on localhost
+      ansible.builtin.uri:
+        url: "http://{{ deploy_redmine_loopback_host }}:{{ redmine_port }}/login"
+      register: deploy_result
+      until: deploy_result.status == 200
+      retries: 6
+      delay: 10
+
   when: "'webservers' in group_names"

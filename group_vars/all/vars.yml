@@ -15,9 +15,3 @@ redmine_version: 7.0.4
 
 # Номер релиза приложения, который будет использоваться в качестве метки контейнера
 app_release: "release-2"
-
-# Переменные для подключения к базе данных
-redmine_db_postgres: "rc1a-hc3qb9phi9779l46.mdb.yandexcloud.net"
-redmine_db_port: 6432
-redmine_db_username: "app-user"
-redmine_db_database: "app-db"

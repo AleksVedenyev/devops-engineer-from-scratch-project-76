@@ -3,7 +3,7 @@ redmine_db_postgres: "rc1a-hc3qb9phi9779l46.mdb.yandexcloud.net"
 redmine_db_port: 6432
 redmine_db_username: "app-user"
 redmine_db_database: "app-db"
-REDMINE_DB_PASSWORD: "{{ vault_db_password }}"
+redmine_db_password: "{{ vault_db_password }}"
 redmine_secret_key_base: "{{ vault_secret_key_base }}"
 
 # Переменные для агента Datadog
