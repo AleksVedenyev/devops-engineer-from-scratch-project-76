@@ -47,6 +47,7 @@
       community.docker.docker_container_info:
         name: "{{ deploy_container_name }}"
       register: result
+      no_log: true
 
     - name: Show image name
       ansible.builtin.debug:
